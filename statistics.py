@@ -1,6 +1,19 @@
 from collections import Counter
+from typing import TYPE_CHECKING, Protocol, TypeGuard
 
 from common import TrackType, get_tracks_by_date
+
+if TYPE_CHECKING:
+    from yandex_music import Artist
+
+
+class ArtistWithInfo(Protocol):
+    name: str
+    id: int
+
+
+def is_catalog_artist(artist: Artist) -> TypeGuard[ArtistWithInfo]:
+    return artist.name is not None and artist.id is not None
 
 
 def main() -> None:
@@ -9,16 +22,15 @@ def main() -> None:
     artists_counter: Counter[tuple[str, int]] = Counter()
     for track in tracks:
         for artist in track.artists:
-            artist_name, artist_id = artist.name, artist.id
-            if artist_name is None or artist_id is None:
+            if not is_catalog_artist(artist):
                 # Песня загружена руками
                 continue
 
-            artists_counter.update([(artist_name, artist_id)])
+            artists_counter.update([(artist.name, artist.id)])
 
     print(f"Статистика по {artists_counter.total()} авторам:")
-    for artist, count in artists_counter.most_common():
-        print(f"{artist[0]} - {count}")
+    for (artist_name, _), count in artists_counter.most_common():
+        print(f"{artist_name} - {count}")
 
 
 if __name__ == "__main__":
