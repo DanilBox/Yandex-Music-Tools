@@ -48,3 +48,8 @@ def get_parent_save_date(this_date: str = str(dt.date.today())) -> str:
 
     parent_date = saved_date[saved_date.index(this_date) - 1]
     return parent_date
+
+
+def get_last_save_date() -> str:
+    saved_date = get_date_saved_tracks()
+    return saved_date[-1]

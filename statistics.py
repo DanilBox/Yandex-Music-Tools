@@ -1,7 +1,7 @@
 from collections import Counter
 from typing import TYPE_CHECKING, Protocol, TypeGuard
 
-from common import TrackType, get_tracks_by_date
+from common import TrackType, get_last_save_date, get_tracks_by_date
 
 if TYPE_CHECKING:
     from yandex_music import Artist
@@ -17,7 +17,8 @@ def is_catalog_artist(artist: Artist) -> TypeGuard[ArtistWithInfo]:
 
 
 def main() -> None:
-    tracks = get_tracks_by_date(TrackType.LIKES)
+    last_date = get_last_save_date()
+    tracks = get_tracks_by_date(TrackType.LIKES, last_date)
 
     artists_counter: Counter[tuple[str, int]] = Counter()
     for track in tracks:
@@ -28,7 +29,7 @@ def main() -> None:
 
             artists_counter.update([(artist.name, artist.id)])
 
-    print(f"Статистика по {artists_counter.total()} авторам:")
+    print(f"Статистика по {artists_counter.total()} авторам за {last_date}:")
     for (artist_name, _), count in artists_counter.most_common():
         print(f"{artist_name} - {count}")
 
